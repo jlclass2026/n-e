@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Soccer Evolution - Room 6</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Ubuntu:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pitch-green: #2b9348;
+      --pitch-dark: #1b6330;
+      --pitch-line: rgba(255, 255, 255, 0.45);
+      --gold: #ffd166;
+      --dark-card: #18231c;
+      --accent: #06d6a0;
+      --danger: #ef476f;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Ubuntu', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: radial-gradient(circle at center, #1f3a2b 0%, #0c1a12 100%);
+      color: #fff;
+      min-height: 100vh;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 20px auto;
+      background: rgba(24, 35, 28, 0.9);
+      border: 2px solid rgba(255, 209, 102, 0.3);
+      padding: 16px 28px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-icon {
+      width: 54px;
+      height: 54px;
+      background: linear-gradient(135deg, #118ab2, #06d6a0);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      box-shadow: 0 4px 12px rgba(6, 214, 160, 0.4);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Teko', sans-serif;
+      font-size: 36px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      line-height: 1;
+    }
+
+    .room-tag {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b7e4c7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .pitch-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: repeating-linear-gradient(
+        0deg,
+        var(--pitch-green),
+        var(--pitch-green) 50px,
+        var(--pitch-dark) 50px,
+        var(--pitch-dark) 100px
+      );
+      border: 5px solid #fff;
+      border-radius: 24px;
+      position: relative;
+      padding: 30px 20px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+
+    /* Pitch Markings */
+    .pitch-line-center {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--pitch-line);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .pitch-center-circle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 160px;
+      height: 160px;
+      border: 3px solid var(--pitch-line);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .player-card {
+      background: rgba(18, 29, 22, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .player-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--gold);
+      box-shadow: 0 10px 24px rgba(255, 209, 102, 0.3);
+    }
+
+    .ball-avatar {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));
+    }
+
+    .player-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .score-badge {
+      background: linear-gradient(135deg, #ffd166, #f77f00);
+      color: #0d1f14;
+      font-family: 'Teko', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 3px 14px;
+      border-radius: 12px;
+      letter-spacing: 0.8px;
+    }
+
+    /* Shootout Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 10, 0.75);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #142219;
+      border: 3px solid var(--gold);
+      border-radius: 28px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+    }
+
+    .goal-post {
+      background: #0d1711;
+      border: 4px solid #fff;
+      border-bottom: 6px dashed #555;
+      border-radius: 16px 16px 0 0;
+      padding: 24px 16px;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .goal-target-title {
+      font-size: 14px;
+      color: #b7e4c7;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .targets-row {
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    .target-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      color: #fff;
+      padding: 14px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      flex: 1;
+      transition: all 0.15s ease;
+    }
+
+    .target-btn:hover {
+      background: var(--gold);
+      color: #000;
+      border-style: solid;
+      transform: scale(1.05);
+    }
+
+    .btn-close {
+      background: #344e41;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .feedback-zone {
+      font-family: 'Teko', sans-serif;
+      font-size: 28px;
+      letter-spacing: 1px;
+      min-height: 40px;
+      margin-top: 10px;
+    }
+
+    .feedback-zone.goal { color: var(--accent); }
+    .feedback-zone.miss { color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-badge">
+      <div class="logo-icon">&#9917;</div>
+      <div>
+        <h1>Soccer Evolution</h1>
+        <div class="room-tag">Room 6 &bull; World Cup Matchday</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pitch-container">
+    <div class="pitch-line-center"></div>
+    <div class="pitch-center-circle"></div>
+    <div class="grid" id="playerGrid"></div>
+  </main>
+
+  <div class="modal-overlay" id="shootModal">
+    <div class="modal-card">
+      <h2 id="modalPlayer" style="margin: 0; font-size: 26px; color: var(--gold);"></h2>
+      <p style="color: #b7e4c7; margin: 4px 0 0 0;">Penalty Shootout &bull; Pick a corner to score Evo Points!</p>
+
+      <div class="goal-post">
+        <div class="goal-target-title">&#129349; Target the Net</div>
+        <div class="targets-row">
+          <button class="target-btn" onclick="shoot(1)">Top Left</button>
+          <button class="target-btn" onclick="shoot(2)">Center</button>
+          <button class="target-btn" onclick="shoot(3)">Top Right</button>
+        </div>
+      </div>
+
+      <div class="feedback-zone" id="feedbackMsg"></div>
+      <button class="btn-close" onclick="closeModal()">Back to Pitch</button>
+    </div>
+  </div>
+
+  <script>
+    // Inspired by Nico & Enzo's notes and sketch
+    const players = [
+      { name: "Enzo", points: 10, pattern: "#e63946" },
+      { name: "Nico", points: 10, pattern: "#1d3557" },
+      { name: "Savannah-rose", points: 8, pattern: "#9b5de5" },
+      { name: "Kailani", points: 8, pattern: "#00bbf9" },
+      { name: "Student 1", points: 4, pattern: "#f15bb5" },
+      { name: "Student 2", points: 6, pattern: "#00f5d4" },
+      { name: "Student 3", points: 6, pattern: "#fee440" },
+      { name: "Student 4", points: 2, pattern: "#fb5607" }
+    ];
+
+    let selectedPlayer = null;
+
+    // SVG Soccer Ball (World Cup Classic Telstar style with accent patches)
+    function renderBall(accentColor) {
+      return `
+        <svg class="ball-avatar" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#222" stroke-width="4"/>
+          <!-- Classic Soccer Pentagon Center -->
+          <polygon points="50,34 64,44 59,60 41,60 36,44" fill="${accentColor}" stroke="#111" stroke-width="2"/>
+          <!-- Surrounding Patches -->
+          <polygon points="50,14 42,4 58,4" fill="#222"/>
+          <polygon points="76,28 90,20 84,36" fill="#222"/>
+          <polygon points="72,74 88,72 84,86" fill="#222"/>
+          <polygon points="28,74 12,72 16,86" fill="#222"/>
+          <polygon points="24,28 10,20 16,36" fill="#222"/>
+          <!-- Stitch Lines -->
+          <line x1="50" y1="34" x2="50" y2="14" stroke="#222" stroke-width="2.5"/>
+          <line x1="64" y1="44" x2="76" y2="28" stroke="#222" stroke-width="2.5"/>
+          <line x1="59" y1="60" x2="72" y2="74" stroke="#222" stroke-width="2.5"/>
+          <line x1="41" y1="60" x2="28" y2="74" stroke="#222" stroke-width="2.5"/>
+          <line x1="36" y1="44" x2="24" y2="28" stroke="#222" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    function renderPitch() {
+      const grid = document.getElementById('playerGrid');
+      grid.innerHTML = '';
+
+      players.forEach(player => {
+        const card = document.createElement('div');
+        card.className = 'player-card';
+        card.onclick = () => openShootout(player);
+
+        card.innerHTML = `
+          ${renderBall(player.pattern)}
+          <div class="player-name">${player.name}</div>
+          <div class="score-badge">&#9917; ${player.points} EVO PTS</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openShootout(player) {
+      selectedPlayer = player;
+      document.getElementById('modalPlayer').textContent = player.name;
+      document.getElementById('feedbackMsg').textContent = '';
+      document.getElementById('shootModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('shootModal').classList.remove('active');
+    }
+
+    function shoot(target) {
+      const keeperGuess = Math.floor(Math.random() * 3) + 1;
+      const fb = document.getElementById('feedbackMsg');
+
+      if (target !== keeperGuess) {
+        selectedPlayer.points += 2;
+        fb.className = 'feedback-zone goal';
+        fb.textContent = 'GOOOAAALLL! +2 EVO POINTS!';
+        renderPitch();
+        setTimeout(closeModal, 1100);
+      } else {
+        fb.className = 'feedback-zone miss';
+        fb.textContent = 'SAVED BY THE KEEPER! TRY AGAIN!';
+      }
+    }
+
+    renderPitch();
+  </script>
+</body>
+</html>
